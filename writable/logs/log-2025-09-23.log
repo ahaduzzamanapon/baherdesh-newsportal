@@ -1,0 +1,732 @@
+ERROR - 2025-09-23 08:35:00 --> mysqli_sql_exception: Key 'idx_latest_category_posts' doesn't exist in table 'posts' in C:\laragon\www\varient\system\Database\MySQLi\Connection.php:312
+Stack trace:
+#0 C:\laragon\www\varient\system\Database\MySQLi\Connection.php(312): mysqli->query('SELECT `posts`....', 0)
+#1 C:\laragon\www\varient\system\Database\BaseConnection.php(734): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `posts`....')
+#2 C:\laragon\www\varient\system\Database\BaseConnection.php(648): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `posts`....')
+#3 C:\laragon\www\varient\system\Database\BaseBuilder.php(1644): CodeIgniter\Database\BaseConnection->query('SELECT `posts`....', Array, false)
+#4 C:\laragon\www\varient\app\Models\PostModel.php(57): CodeIgniter\Database\BaseBuilder->get()
+#5 C:\laragon\www\varient\app\Common.php(1558): App\Models\PostModel->App\Models\{closure}()
+#6 C:\laragon\www\varient\app\Models\PostModel.php(39): getOrSetStableCache('cstable_categor...', Object(Closure), 3600)
+#7 C:\laragon\www\varient\app\Controllers\BaseController.php(134): App\Models\PostModel->getLatestCategoryPosts('1')
+#8 C:\laragon\www\varient\app\Controllers\HomeController.php(23): App\Controllers\BaseController->initController(Object(CodeIgniter\HTTP\IncomingRequest), Object(CodeIgniter\HTTP\Response), Object(CodeIgniter\Log\Logger))
+#9 C:\laragon\www\varient\system\CodeIgniter.php(904): App\Controllers\HomeController->initController(Object(CodeIgniter\HTTP\IncomingRequest), Object(CodeIgniter\HTTP\Response), Object(CodeIgniter\Log\Logger))
+#10 C:\laragon\www\varient\system\CodeIgniter.php(500): CodeIgniter\CodeIgniter->createController()
+#11 C:\laragon\www\varient\system\CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest(NULL, Object(Config\Cache), false)
+#12 C:\laragon\www\varient\system\Boot.php(334): CodeIgniter\CodeIgniter->run()
+#13 C:\laragon\www\varient\system\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+#14 C:\laragon\www\varient\index.php(56): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+#15 {main}
+CRITICAL - 2025-09-23 08:35:00 --> CodeIgniter\Database\Exceptions\DatabaseException: Key 'idx_latest_category_posts' doesn't exist in table 'posts'
+[Method: GET, Route: favicon.ico]
+in SYSTEMPATH\Database\BaseConnection.php on line 688.
+ 1 SYSTEMPATH\Database\BaseBuilder.php(1644): CodeIgniter\Database\BaseConnection->query('SELECT `posts`.`id`, `posts`.`lang_id`, `posts`.`title`, `posts`.`slug`, `posts`.`summary`, `posts`.`category_id`, `posts`.`image_id`, `posts`.`slider_order`, `posts`.`featured_order`, `posts`.`post_type`, `posts`.`image_url`, `posts`.`user_id`, `posts`.`pageviews`, `posts`.`post_url`, `posts`.`comment_count`, `posts`.`updated_at`, `posts`.`created_at`, (SELECT CONCAT(\'img_bg::\', `i`.`image_big`, \'||\', \'img_df::\', `i`.`image_default`, \'||\', \'img_sl::\', `i`.`image_slider`, \'||\', \'img_md::\', `i`.`image_mid`, \'||\', \'img_sm::\', `i`.`image_small`, \'||\', \'img_mi::\', `i`.`image_mime`, \'||\', \'img_st::\', i.storage) FROM images i WHERE i.id = posts.image_id LIMIT 1) AS image_data, `categories`.`name` AS `category_name`, `categories`.`slug` AS `category_slug`, `categories`.`color` AS `category_color`, `users`.`username` AS `author_username`, `users`.`slug` AS `author_slug`
+FROM `posts`
+JOIN `categories` ON `categories`.`id` = `posts`.`category_id`
+JOIN `users` ON `users`.`id` = `posts`.`user_id`
+INNER JOIN 
+            (SELECT id 
+             FROM (
+                 SELECT id, category_id, 
+                        @ct_row_number := IF(@prev = category_id, @ct_row_number + 1, 1) AS number_of_rows, 
+                        @prev := category_id
+             FROM posts  USE INDEX (idx_latest_category_posts)
+                 JOIN (SELECT @prev := NULL, @ct_row_number := 0) AS vars
+                 WHERE posts.is_scheduled = 0 
+                   AND posts.visibility = 1 
+                   AND posts.status = 1
+                 ORDER BY category_id, created_at DESC
+             ) AS filtered_posts
+             WHERE number_of_rows <= 15
+            ) AS limited_posts ON limited_posts.id = posts.id
+WHERE `posts`.`lang_id` = :posts.lang_id:
+AND `posts`.`is_scheduled` = :posts.is_scheduled:
+AND `posts`.`visibility` = :posts.visibility:
+AND `posts`.`status` = 1
+ORDER BY `posts`.`created_at` DESC, `posts`.`id` DESC', [...], false)
+ 2 APPPATH\Models\PostModel.php(57): CodeIgniter\Database\BaseBuilder->get()
+ 3 APPPATH\Common.php(1558): App\Models\PostModel->App\Models\{closure}()
+ 4 APPPATH\Models\PostModel.php(39): getOrSetStableCache('cstable_category_posts_lang_1', Object(Closure), 3600)
+ 5 APPPATH\Controllers\BaseController.php(134): App\Models\PostModel->getLatestCategoryPosts('1')
+ 6 APPPATH\Controllers\HomeController.php(23): App\Controllers\BaseController->initController(Object(CodeIgniter\HTTP\IncomingRequest), Object(CodeIgniter\HTTP\Response), Object(CodeIgniter\Log\Logger))
+ 7 SYSTEMPATH\CodeIgniter.php(904): App\Controllers\HomeController->initController(Object(CodeIgniter\HTTP\IncomingRequest), Object(CodeIgniter\HTTP\Response), Object(CodeIgniter\Log\Logger))
+ 8 SYSTEMPATH\CodeIgniter.php(500): CodeIgniter\CodeIgniter->createController()
+ 9 SYSTEMPATH\CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+10 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+11 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+12 FCPATH\index.php(56): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-09-23 08:35:00 --> [Caused by] CodeIgniter\Database\Exceptions\DatabaseException: Key 'idx_latest_category_posts' doesn't exist in table 'posts'
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 317.
+ 1 SYSTEMPATH\Database\BaseConnection.php(734): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `posts`.`id`, `posts`.`lang_id`, `posts`.`title`, `posts`.`slug`, `posts`.`summary`, `posts`.`category_id`, `posts`.`image_id`, `posts`.`slider_order`, `posts`.`featured_order`, `posts`.`post_type`, `posts`.`image_url`, `posts`.`user_id`, `posts`.`pageviews`, `posts`.`post_url`, `posts`.`comment_count`, `posts`.`updated_at`, `posts`.`created_at`, (SELECT CONCAT(\'img_bg::\', `i`.`image_big`, \'||\', \'img_df::\', `i`.`image_default`, \'||\', \'img_sl::\', `i`.`image_slider`, \'||\', \'img_md::\', `i`.`image_mid`, \'||\', \'img_sm::\', `i`.`image_small`, \'||\', \'img_mi::\', `i`.`image_mime`, \'||\', \'img_st::\', i.storage) FROM images i WHERE i.id = posts.image_id LIMIT 1) AS image_data, `categories`.`name` AS `category_name`, `categories`.`slug` AS `category_slug`, `categories`.`color` AS `category_color`, `users`.`username` AS `author_username`, `users`.`slug` AS `author_slug`
+FROM `posts`
+JOIN `categories` ON `categories`.`id` = `posts`.`category_id`
+JOIN `users` ON `users`.`id` = `posts`.`user_id`
+INNER JOIN 
+            (SELECT id 
+             FROM (
+                 SELECT id, category_id, 
+                        @ct_row_number := IF(@prev = category_id, @ct_row_number + 1, 1) AS number_of_rows, 
+                        @prev := category_id
+             FROM posts  USE INDEX (idx_latest_category_posts)
+                 JOIN (SELECT @prev := NULL, @ct_row_number := 0) AS vars
+                 WHERE posts.is_scheduled = 0 
+                   AND posts.visibility = 1 
+                   AND posts.status = 1
+                 ORDER BY category_id, created_at DESC
+             ) AS filtered_posts
+             WHERE number_of_rows <= 15
+            ) AS limited_posts ON limited_posts.id = posts.id
+WHERE `posts`.`lang_id` = 1
+AND `posts`.`is_scheduled` = 0
+AND `posts`.`visibility` = 1
+AND `posts`.`status` = 1
+ORDER BY `posts`.`created_at` DESC, `posts`.`id` DESC')
+ 2 SYSTEMPATH\Database\BaseConnection.php(648): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `posts`.`id`, `posts`.`lang_id`, `posts`.`title`, `posts`.`slug`, `posts`.`summary`, `posts`.`category_id`, `posts`.`image_id`, `posts`.`slider_order`, `posts`.`featured_order`, `posts`.`post_type`, `posts`.`image_url`, `posts`.`user_id`, `posts`.`pageviews`, `posts`.`post_url`, `posts`.`comment_count`, `posts`.`updated_at`, `posts`.`created_at`, (SELECT CONCAT(\'img_bg::\', `i`.`image_big`, \'||\', \'img_df::\', `i`.`image_default`, \'||\', \'img_sl::\', `i`.`image_slider`, \'||\', \'img_md::\', `i`.`image_mid`, \'||\', \'img_sm::\', `i`.`image_small`, \'||\', \'img_mi::\', `i`.`image_mime`, \'||\', \'img_st::\', i.storage) FROM images i WHERE i.id = posts.image_id LIMIT 1) AS image_data, `categories`.`name` AS `category_name`, `categories`.`slug` AS `category_slug`, `categories`.`color` AS `category_color`, `users`.`username` AS `author_username`, `users`.`slug` AS `author_slug`
+FROM `posts`
+JOIN `categories` ON `categories`.`id` = `posts`.`category_id`
+JOIN `users` ON `users`.`id` = `posts`.`user_id`
+INNER JOIN 
+            (SELECT id 
+             FROM (
+                 SELECT id, category_id, 
+                        @ct_row_number := IF(@prev = category_id, @ct_row_number + 1, 1) AS number_of_rows, 
+                        @prev := category_id
+             FROM posts  USE INDEX (idx_latest_category_posts)
+                 JOIN (SELECT @prev := NULL, @ct_row_number := 0) AS vars
+                 WHERE posts.is_scheduled = 0 
+                   AND posts.visibility = 1 
+                   AND posts.status = 1
+                 ORDER BY category_id, created_at DESC
+             ) AS filtered_posts
+             WHERE number_of_rows <= 15
+            ) AS limited_posts ON limited_posts.id = posts.id
+WHERE `posts`.`lang_id` = 1
+AND `posts`.`is_scheduled` = 0
+AND `posts`.`visibility` = 1
+AND `posts`.`status` = 1
+ORDER BY `posts`.`created_at` DESC, `posts`.`id` DESC')
+ 3 SYSTEMPATH\Database\BaseBuilder.php(1644): CodeIgniter\Database\BaseConnection->query('SELECT `posts`.`id`, `posts`.`lang_id`, `posts`.`title`, `posts`.`slug`, `posts`.`summary`, `posts`.`category_id`, `posts`.`image_id`, `posts`.`slider_order`, `posts`.`featured_order`, `posts`.`post_type`, `posts`.`image_url`, `posts`.`user_id`, `posts`.`pageviews`, `posts`.`post_url`, `posts`.`comment_count`, `posts`.`updated_at`, `posts`.`created_at`, (SELECT CONCAT(\'img_bg::\', `i`.`image_big`, \'||\', \'img_df::\', `i`.`image_default`, \'||\', \'img_sl::\', `i`.`image_slider`, \'||\', \'img_md::\', `i`.`image_mid`, \'||\', \'img_sm::\', `i`.`image_small`, \'||\', \'img_mi::\', `i`.`image_mime`, \'||\', \'img_st::\', i.storage) FROM images i WHERE i.id = posts.image_id LIMIT 1) AS image_data, `categories`.`name` AS `category_name`, `categories`.`slug` AS `category_slug`, `categories`.`color` AS `category_color`, `users`.`username` AS `author_username`, `users`.`slug` AS `author_slug`
+FROM `posts`
+JOIN `categories` ON `categories`.`id` = `posts`.`category_id`
+JOIN `users` ON `users`.`id` = `posts`.`user_id`
+INNER JOIN 
+            (SELECT id 
+             FROM (
+                 SELECT id, category_id, 
+                        @ct_row_number := IF(@prev = category_id, @ct_row_number + 1, 1) AS number_of_rows, 
+                        @prev := category_id
+             FROM posts  USE INDEX (idx_latest_category_posts)
+                 JOIN (SELECT @prev := NULL, @ct_row_number := 0) AS vars
+                 WHERE posts.is_scheduled = 0 
+                   AND posts.visibility = 1 
+                   AND posts.status = 1
+                 ORDER BY category_id, created_at DESC
+             ) AS filtered_posts
+             WHERE number_of_rows <= 15
+            ) AS limited_posts ON limited_posts.id = posts.id
+WHERE `posts`.`lang_id` = :posts.lang_id:
+AND `posts`.`is_scheduled` = :posts.is_scheduled:
+AND `posts`.`visibility` = :posts.visibility:
+AND `posts`.`status` = 1
+ORDER BY `posts`.`created_at` DESC, `posts`.`id` DESC', [...], false)
+ 4 APPPATH\Models\PostModel.php(57): CodeIgniter\Database\BaseBuilder->get()
+ 5 APPPATH\Common.php(1558): App\Models\PostModel->App\Models\{closure}()
+ 6 APPPATH\Models\PostModel.php(39): getOrSetStableCache('cstable_category_posts_lang_1', Object(Closure), 3600)
+ 7 APPPATH\Controllers\BaseController.php(134): App\Models\PostModel->getLatestCategoryPosts('1')
+ 8 APPPATH\Controllers\HomeController.php(23): App\Controllers\BaseController->initController(Object(CodeIgniter\HTTP\IncomingRequest), Object(CodeIgniter\HTTP\Response), Object(CodeIgniter\Log\Logger))
+ 9 SYSTEMPATH\CodeIgniter.php(904): App\Controllers\HomeController->initController(Object(CodeIgniter\HTTP\IncomingRequest), Object(CodeIgniter\HTTP\Response), Object(CodeIgniter\Log\Logger))
+10 SYSTEMPATH\CodeIgniter.php(500): CodeIgniter\CodeIgniter->createController()
+11 SYSTEMPATH\CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+12 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+13 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+14 FCPATH\index.php(56): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+CRITICAL - 2025-09-23 08:35:00 --> [Caused by] mysqli_sql_exception: Key 'idx_latest_category_posts' doesn't exist in table 'posts'
+in SYSTEMPATH\Database\MySQLi\Connection.php on line 312.
+ 1 SYSTEMPATH\Database\MySQLi\Connection.php(312): mysqli->query('SELECT `posts`.`id`, `posts`.`lang_id`, `posts`.`title`, `posts`.`slug`, `posts`.`summary`, `posts`.`category_id`, `posts`.`image_id`, `posts`.`slider_order`, `posts`.`featured_order`, `posts`.`post_type`, `posts`.`image_url`, `posts`.`user_id`, `posts`.`pageviews`, `posts`.`post_url`, `posts`.`comment_count`, `posts`.`updated_at`, `posts`.`created_at`, (SELECT CONCAT(\'img_bg::\', `i`.`image_big`, \'||\', \'img_df::\', `i`.`image_default`, \'||\', \'img_sl::\', `i`.`image_slider`, \'||\', \'img_md::\', `i`.`image_mid`, \'||\', \'img_sm::\', `i`.`image_small`, \'||\', \'img_mi::\', `i`.`image_mime`, \'||\', \'img_st::\', i.storage) FROM images i WHERE i.id = posts.image_id LIMIT 1) AS image_data, `categories`.`name` AS `category_name`, `categories`.`slug` AS `category_slug`, `categories`.`color` AS `category_color`, `users`.`username` AS `author_username`, `users`.`slug` AS `author_slug`
+FROM `posts`
+JOIN `categories` ON `categories`.`id` = `posts`.`category_id`
+JOIN `users` ON `users`.`id` = `posts`.`user_id`
+INNER JOIN 
+            (SELECT id 
+             FROM (
+                 SELECT id, category_id, 
+                        @ct_row_number := IF(@prev = category_id, @ct_row_number + 1, 1) AS number_of_rows, 
+                        @prev := category_id
+             FROM posts  USE INDEX (idx_latest_category_posts)
+                 JOIN (SELECT @prev := NULL, @ct_row_number := 0) AS vars
+                 WHERE posts.is_scheduled = 0 
+                   AND posts.visibility = 1 
+                   AND posts.status = 1
+                 ORDER BY category_id, created_at DESC
+             ) AS filtered_posts
+             WHERE number_of_rows <= 15
+            ) AS limited_posts ON limited_posts.id = posts.id
+WHERE `posts`.`lang_id` = 1
+AND `posts`.`is_scheduled` = 0
+AND `posts`.`visibility` = 1
+AND `posts`.`status` = 1
+ORDER BY `posts`.`created_at` DESC, `posts`.`id` DESC', 0)
+ 2 SYSTEMPATH\Database\BaseConnection.php(734): CodeIgniter\Database\MySQLi\Connection->execute('SELECT `posts`.`id`, `posts`.`lang_id`, `posts`.`title`, `posts`.`slug`, `posts`.`summary`, `posts`.`category_id`, `posts`.`image_id`, `posts`.`slider_order`, `posts`.`featured_order`, `posts`.`post_type`, `posts`.`image_url`, `posts`.`user_id`, `posts`.`pageviews`, `posts`.`post_url`, `posts`.`comment_count`, `posts`.`updated_at`, `posts`.`created_at`, (SELECT CONCAT(\'img_bg::\', `i`.`image_big`, \'||\', \'img_df::\', `i`.`image_default`, \'||\', \'img_sl::\', `i`.`image_slider`, \'||\', \'img_md::\', `i`.`image_mid`, \'||\', \'img_sm::\', `i`.`image_small`, \'||\', \'img_mi::\', `i`.`image_mime`, \'||\', \'img_st::\', i.storage) FROM images i WHERE i.id = posts.image_id LIMIT 1) AS image_data, `categories`.`name` AS `category_name`, `categories`.`slug` AS `category_slug`, `categories`.`color` AS `category_color`, `users`.`username` AS `author_username`, `users`.`slug` AS `author_slug`
+FROM `posts`
+JOIN `categories` ON `categories`.`id` = `posts`.`category_id`
+JOIN `users` ON `users`.`id` = `posts`.`user_id`
+INNER JOIN 
+            (SELECT id 
+             FROM (
+                 SELECT id, category_id, 
+                        @ct_row_number := IF(@prev = category_id, @ct_row_number + 1, 1) AS number_of_rows, 
+                        @prev := category_id
+             FROM posts  USE INDEX (idx_latest_category_posts)
+                 JOIN (SELECT @prev := NULL, @ct_row_number := 0) AS vars
+                 WHERE posts.is_scheduled = 0 
+                   AND posts.visibility = 1 
+                   AND posts.status = 1
+                 ORDER BY category_id, created_at DESC
+             ) AS filtered_posts
+             WHERE number_of_rows <= 15
+            ) AS limited_posts ON limited_posts.id = posts.id
+WHERE `posts`.`lang_id` = 1
+AND `posts`.`is_scheduled` = 0
+AND `posts`.`visibility` = 1
+AND `posts`.`status` = 1
+ORDER BY `posts`.`created_at` DESC, `posts`.`id` DESC')
+ 3 SYSTEMPATH\Database\BaseConnection.php(648): CodeIgniter\Database\BaseConnection->simpleQuery('SELECT `posts`.`id`, `posts`.`lang_id`, `posts`.`title`, `posts`.`slug`, `posts`.`summary`, `posts`.`category_id`, `posts`.`image_id`, `posts`.`slider_order`, `posts`.`featured_order`, `posts`.`post_type`, `posts`.`image_url`, `posts`.`user_id`, `posts`.`pageviews`, `posts`.`post_url`, `posts`.`comment_count`, `posts`.`updated_at`, `posts`.`created_at`, (SELECT CONCAT(\'img_bg::\', `i`.`image_big`, \'||\', \'img_df::\', `i`.`image_default`, \'||\', \'img_sl::\', `i`.`image_slider`, \'||\', \'img_md::\', `i`.`image_mid`, \'||\', \'img_sm::\', `i`.`image_small`, \'||\', \'img_mi::\', `i`.`image_mime`, \'||\', \'img_st::\', i.storage) FROM images i WHERE i.id = posts.image_id LIMIT 1) AS image_data, `categories`.`name` AS `category_name`, `categories`.`slug` AS `category_slug`, `categories`.`color` AS `category_color`, `users`.`username` AS `author_username`, `users`.`slug` AS `author_slug`
+FROM `posts`
+JOIN `categories` ON `categories`.`id` = `posts`.`category_id`
+JOIN `users` ON `users`.`id` = `posts`.`user_id`
+INNER JOIN 
+            (SELECT id 
+             FROM (
+                 SELECT id, category_id, 
+                        @ct_row_number := IF(@prev = category_id, @ct_row_number + 1, 1) AS number_of_rows, 
+                        @prev := category_id
+             FROM posts  USE INDEX (idx_latest_category_posts)
+                 JOIN (SELECT @prev := NULL, @ct_row_number := 0) AS vars
+                 WHERE posts.is_scheduled = 0 
+                   AND posts.visibility = 1 
+                   AND posts.status = 1
+                 ORDER BY category_id, created_at DESC
+             ) AS filtered_posts
+             WHERE number_of_rows <= 15
+            ) AS limited_posts ON limited_posts.id = posts.id
+WHERE `posts`.`lang_id` = 1
+AND `posts`.`is_scheduled` = 0
+AND `posts`.`visibility` = 1
+AND `posts`.`status` = 1
+ORDER BY `posts`.`created_at` DESC, `posts`.`id` DESC')
+ 4 SYSTEMPATH\Database\BaseBuilder.php(1644): CodeIgniter\Database\BaseConnection->query('SELECT `posts`.`id`, `posts`.`lang_id`, `posts`.`title`, `posts`.`slug`, `posts`.`summary`, `posts`.`category_id`, `posts`.`image_id`, `posts`.`slider_order`, `posts`.`featured_order`, `posts`.`post_type`, `posts`.`image_url`, `posts`.`user_id`, `posts`.`pageviews`, `posts`.`post_url`, `posts`.`comment_count`, `posts`.`updated_at`, `posts`.`created_at`, (SELECT CONCAT(\'img_bg::\', `i`.`image_big`, \'||\', \'img_df::\', `i`.`image_default`, \'||\', \'img_sl::\', `i`.`image_slider`, \'||\', \'img_md::\', `i`.`image_mid`, \'||\', \'img_sm::\', `i`.`image_small`, \'||\', \'img_mi::\', `i`.`image_mime`, \'||\', \'img_st::\', i.storage) FROM images i WHERE i.id = posts.image_id LIMIT 1) AS image_data, `categories`.`name` AS `category_name`, `categories`.`slug` AS `category_slug`, `categories`.`color` AS `category_color`, `users`.`username` AS `author_username`, `users`.`slug` AS `author_slug`
+FROM `posts`
+JOIN `categories` ON `categories`.`id` = `posts`.`category_id`
+JOIN `users` ON `users`.`id` = `posts`.`user_id`
+INNER JOIN 
+            (SELECT id 
+             FROM (
+                 SELECT id, category_id, 
+                        @ct_row_number := IF(@prev = category_id, @ct_row_number + 1, 1) AS number_of_rows, 
+                        @prev := category_id
+             FROM posts  USE INDEX (idx_latest_category_posts)
+                 JOIN (SELECT @prev := NULL, @ct_row_number := 0) AS vars
+                 WHERE posts.is_scheduled = 0 
+                   AND posts.visibility = 1 
+                   AND posts.status = 1
+                 ORDER BY category_id, created_at DESC
+             ) AS filtered_posts
+             WHERE number_of_rows <= 15
+            ) AS limited_posts ON limited_posts.id = posts.id
+WHERE `posts`.`lang_id` = :posts.lang_id:
+AND `posts`.`is_scheduled` = :posts.is_scheduled:
+AND `posts`.`visibility` = :posts.visibility:
+AND `posts`.`status` = 1
+ORDER BY `posts`.`created_at` DESC, `posts`.`id` DESC', [...], false)
+ 5 APPPATH\Models\PostModel.php(57): CodeIgniter\Database\BaseBuilder->get()
+ 6 APPPATH\Common.php(1558): App\Models\PostModel->App\Models\{closure}()
+ 7 APPPATH\Models\PostModel.php(39): getOrSetStableCache('cstable_category_posts_lang_1', Object(Closure), 3600)
+ 8 APPPATH\Controllers\BaseController.php(134): App\Models\PostModel->getLatestCategoryPosts('1')
+ 9 APPPATH\Controllers\HomeController.php(23): App\Controllers\BaseController->initController(Object(CodeIgniter\HTTP\IncomingRequest), Object(CodeIgniter\HTTP\Response), Object(CodeIgniter\Log\Logger))
+10 SYSTEMPATH\CodeIgniter.php(904): App\Controllers\HomeController->initController(Object(CodeIgniter\HTTP\IncomingRequest), Object(CodeIgniter\HTTP\Response), Object(CodeIgniter\Log\Logger))
+11 SYSTEMPATH\CodeIgniter.php(500): CodeIgniter\CodeIgniter->createController()
+12 SYSTEMPATH\CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest(null, Object(Config\Cache), false)
+13 SYSTEMPATH\Boot.php(334): CodeIgniter\CodeIgniter->run()
+14 SYSTEMPATH\Boot.php(67): CodeIgniter\Boot::runCodeIgniter(Object(CodeIgniter\CodeIgniter))
+15 FCPATH\index.php(56): CodeIgniter\Boot::bootWeb(Object(Config\Paths))
+ERROR - 2025-09-23 12:57:54 --> Error connecting to the database: mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /www/wwwroot/baherdesh/system/Database/MySQLi/Connection.php:186
+Stack trace:
+#0 /www/wwwroot/baherdesh/system/Database/MySQLi/Connection.php(186): mysqli->real_connect()
+#1 /www/wwwroot/baherdesh/system/Database/BaseConnection.php(421): CodeIgniter\Database\MySQLi\Connection->connect()
+#2 /www/wwwroot/baherdesh/system/Session/Handlers/DatabaseHandler.php(100): CodeIgniter\Database\BaseConnection->initialize()
+#3 [internal function]: CodeIgniter\Session\Handlers\DatabaseHandler->open()
+#4 /www/wwwroot/baherdesh/system/Session/Session.php(920): session_start()
+#5 /www/wwwroot/baherdesh/system/Session/Session.php(242): CodeIgniter\Session\Session->startSession()
+#6 /www/wwwroot/baherdesh/system/Config/Services.php(710): CodeIgniter\Session\Session->start()
+#7 /www/wwwroot/baherdesh/system/Config/BaseService.php(312): CodeIgniter\Config\Services::session()
+#8 /www/wwwroot/baherdesh/system/Config/BaseService.php(251): CodeIgniter\Config\BaseService::__callStatic()
+#9 /www/wwwroot/baherdesh/system/Config/Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance()
+#10 /www/wwwroot/baherdesh/system/Config/BaseService.php(321): CodeIgniter\Config\Services::session()
+#11 /www/wwwroot/baherdesh/app/Config/Globals.php(29): CodeIgniter\Config\BaseService::__callStatic()
+#12 /www/wwwroot/baherdesh/app/Config/Globals.php(207): Config\Globals::setGlobals()
+#13 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(316): include_once('...')
+#14 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile()
+#15 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+#16 /www/wwwroot/baherdesh/app/Config/Routes.php(10): CodeIgniter\Autoloader\Autoloader->loadClass()
+#17 /www/wwwroot/baherdesh/system/Router/RouteCollection.php(339): require('...')
+#18 /www/wwwroot/baherdesh/system/CodeIgniter.php(823): CodeIgniter\Router\RouteCollection->loadRoutes()
+#19 /www/wwwroot/baherdesh/system/CodeIgniter.php(457): CodeIgniter\CodeIgniter->tryToRouteIt()
+#20 /www/wwwroot/baherdesh/system/CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest()
+#21 /www/wwwroot/baherdesh/system/Boot.php(334): CodeIgniter\CodeIgniter->run()
+#22 /www/wwwroot/baherdesh/system/Boot.php(67): CodeIgniter\Boot::runCodeIgniter()
+#23 /www/wwwroot/baherdesh/index.php(56): CodeIgniter\Boot::bootWeb()
+#24 {main}
+
+Next CodeIgniter\Database\Exceptions\DatabaseException: Access denied for user '****'@'localhost' (using password: NO) in /www/wwwroot/baherdesh/system/Database/MySQLi/Connection.php:231
+Stack trace:
+#0 /www/wwwroot/baherdesh/system/Database/BaseConnection.php(421): CodeIgniter\Database\MySQLi\Connection->connect()
+#1 /www/wwwroot/baherdesh/system/Session/Handlers/DatabaseHandler.php(100): CodeIgniter\Database\BaseConnection->initialize()
+#2 [internal function]: CodeIgniter\Session\Handlers\DatabaseHandler->open()
+#3 /www/wwwroot/baherdesh/system/Session/Session.php(920): session_start()
+#4 /www/wwwroot/baherdesh/system/Session/Session.php(242): CodeIgniter\Session\Session->startSession()
+#5 /www/wwwroot/baherdesh/system/Config/Services.php(710): CodeIgniter\Session\Session->start()
+#6 /www/wwwroot/baherdesh/system/Config/BaseService.php(312): CodeIgniter\Config\Services::session()
+#7 /www/wwwroot/baherdesh/system/Config/BaseService.php(251): CodeIgniter\Config\BaseService::__callStatic()
+#8 /www/wwwroot/baherdesh/system/Config/Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance()
+#9 /www/wwwroot/baherdesh/system/Config/BaseService.php(321): CodeIgniter\Config\Services::session()
+#10 /www/wwwroot/baherdesh/app/Config/Globals.php(29): CodeIgniter\Config\BaseService::__callStatic()
+#11 /www/wwwroot/baherdesh/app/Config/Globals.php(207): Config\Globals::setGlobals()
+#12 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(316): include_once('...')
+#13 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile()
+#14 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+#15 /www/wwwroot/baherdesh/app/Config/Routes.php(10): CodeIgniter\Autoloader\Autoloader->loadClass()
+#16 /www/wwwroot/baherdesh/system/Router/RouteCollection.php(339): require('...')
+#17 /www/wwwroot/baherdesh/system/CodeIgniter.php(823): CodeIgniter\Router\RouteCollection->loadRoutes()
+#18 /www/wwwroot/baherdesh/system/CodeIgniter.php(457): CodeIgniter\CodeIgniter->tryToRouteIt()
+#19 /www/wwwroot/baherdesh/system/CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest()
+#20 /www/wwwroot/baherdesh/system/Boot.php(334): CodeIgniter\CodeIgniter->run()
+#21 /www/wwwroot/baherdesh/system/Boot.php(67): CodeIgniter\Boot::runCodeIgniter()
+#22 /www/wwwroot/baherdesh/index.php(56): CodeIgniter\Boot::bootWeb()
+#23 {main}
+CRITICAL - 2025-09-23 12:57:54 --> CodeIgniter\Database\Exceptions\DatabaseException: Unable to connect to the database.
+Main connection [MySQLi]: Access denied for user '****'@'localhost' (using password: NO)
+[Method: GET, Route: /]
+in SYSTEMPATH/Database/BaseConnection.php on line 467.
+ 1 SYSTEMPATH/Session/Handlers/DatabaseHandler.php(100): CodeIgniter\Database\BaseConnection->initialize()
+ 2 [internal function]: CodeIgniter\Session\Handlers\DatabaseHandler->open()
+ 3 SYSTEMPATH/Session/Session.php(920): session_start()
+ 4 SYSTEMPATH/Session/Session.php(242): CodeIgniter\Session\Session->startSession()
+ 5 SYSTEMPATH/Config/Services.php(710): CodeIgniter\Session\Session->start()
+ 6 SYSTEMPATH/Config/BaseService.php(312): CodeIgniter\Config\Services::session()
+ 7 SYSTEMPATH/Config/BaseService.php(251): CodeIgniter\Config\BaseService::__callStatic()
+ 8 SYSTEMPATH/Config/Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance()
+ 9 SYSTEMPATH/Config/BaseService.php(321): CodeIgniter\Config\Services::session()
+10 APPPATH/Config/Globals.php(29): CodeIgniter\Config\BaseService::__callStatic()
+11 APPPATH/Config/Globals.php(207): Config\Globals::setGlobals()
+12 SYSTEMPATH/Autoloader/Autoloader.php(316): include_once('/www/wwwroot/baherdesh/app/Config/Globals.php')
+13 SYSTEMPATH/Autoloader/Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile()
+14 SYSTEMPATH/Autoloader/Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+15 APPPATH/Config/Routes.php(10): CodeIgniter\Autoloader\Autoloader->loadClass()
+16 SYSTEMPATH/Router/RouteCollection.php(339): require('/www/wwwroot/baherdesh/app/Config/Routes.php')
+17 SYSTEMPATH/CodeIgniter.php(823): CodeIgniter\Router\RouteCollection->loadRoutes()
+18 SYSTEMPATH/CodeIgniter.php(457): CodeIgniter\CodeIgniter->tryToRouteIt()
+19 SYSTEMPATH/CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest()
+20 SYSTEMPATH/Boot.php(334): CodeIgniter\CodeIgniter->run()
+21 SYSTEMPATH/Boot.php(67): CodeIgniter\Boot::runCodeIgniter()
+22 FCPATH/index.php(56): CodeIgniter\Boot::bootWeb()
+ERROR - 2025-09-23 12:58:04 --> Error connecting to the database: mysqli_sql_exception: Access denied for user 'root'@'localhost' (using password: NO) in /www/wwwroot/baherdesh/system/Database/MySQLi/Connection.php:186
+Stack trace:
+#0 /www/wwwroot/baherdesh/system/Database/MySQLi/Connection.php(186): mysqli->real_connect()
+#1 /www/wwwroot/baherdesh/system/Database/BaseConnection.php(421): CodeIgniter\Database\MySQLi\Connection->connect()
+#2 /www/wwwroot/baherdesh/system/Session/Handlers/DatabaseHandler.php(100): CodeIgniter\Database\BaseConnection->initialize()
+#3 [internal function]: CodeIgniter\Session\Handlers\DatabaseHandler->open()
+#4 /www/wwwroot/baherdesh/system/Session/Session.php(920): session_start()
+#5 /www/wwwroot/baherdesh/system/Session/Session.php(242): CodeIgniter\Session\Session->startSession()
+#6 /www/wwwroot/baherdesh/system/Config/Services.php(710): CodeIgniter\Session\Session->start()
+#7 /www/wwwroot/baherdesh/system/Config/BaseService.php(312): CodeIgniter\Config\Services::session()
+#8 /www/wwwroot/baherdesh/system/Config/BaseService.php(251): CodeIgniter\Config\BaseService::__callStatic()
+#9 /www/wwwroot/baherdesh/system/Config/Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance()
+#10 /www/wwwroot/baherdesh/system/Config/BaseService.php(321): CodeIgniter\Config\Services::session()
+#11 /www/wwwroot/baherdesh/app/Config/Globals.php(29): CodeIgniter\Config\BaseService::__callStatic()
+#12 /www/wwwroot/baherdesh/app/Config/Globals.php(207): Config\Globals::setGlobals()
+#13 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(316): include_once('...')
+#14 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile()
+#15 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+#16 /www/wwwroot/baherdesh/app/Config/Routes.php(10): CodeIgniter\Autoloader\Autoloader->loadClass()
+#17 /www/wwwroot/baherdesh/system/Router/RouteCollection.php(339): require('...')
+#18 /www/wwwroot/baherdesh/system/CodeIgniter.php(823): CodeIgniter\Router\RouteCollection->loadRoutes()
+#19 /www/wwwroot/baherdesh/system/CodeIgniter.php(457): CodeIgniter\CodeIgniter->tryToRouteIt()
+#20 /www/wwwroot/baherdesh/system/CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest()
+#21 /www/wwwroot/baherdesh/system/Boot.php(334): CodeIgniter\CodeIgniter->run()
+#22 /www/wwwroot/baherdesh/system/Boot.php(67): CodeIgniter\Boot::runCodeIgniter()
+#23 /www/wwwroot/baherdesh/index.php(56): CodeIgniter\Boot::bootWeb()
+#24 {main}
+
+Next CodeIgniter\Database\Exceptions\DatabaseException: Access denied for user '****'@'localhost' (using password: NO) in /www/wwwroot/baherdesh/system/Database/MySQLi/Connection.php:231
+Stack trace:
+#0 /www/wwwroot/baherdesh/system/Database/BaseConnection.php(421): CodeIgniter\Database\MySQLi\Connection->connect()
+#1 /www/wwwroot/baherdesh/system/Session/Handlers/DatabaseHandler.php(100): CodeIgniter\Database\BaseConnection->initialize()
+#2 [internal function]: CodeIgniter\Session\Handlers\DatabaseHandler->open()
+#3 /www/wwwroot/baherdesh/system/Session/Session.php(920): session_start()
+#4 /www/wwwroot/baherdesh/system/Session/Session.php(242): CodeIgniter\Session\Session->startSession()
+#5 /www/wwwroot/baherdesh/system/Config/Services.php(710): CodeIgniter\Session\Session->start()
+#6 /www/wwwroot/baherdesh/system/Config/BaseService.php(312): CodeIgniter\Config\Services::session()
+#7 /www/wwwroot/baherdesh/system/Config/BaseService.php(251): CodeIgniter\Config\BaseService::__callStatic()
+#8 /www/wwwroot/baherdesh/system/Config/Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance()
+#9 /www/wwwroot/baherdesh/system/Config/BaseService.php(321): CodeIgniter\Config\Services::session()
+#10 /www/wwwroot/baherdesh/app/Config/Globals.php(29): CodeIgniter\Config\BaseService::__callStatic()
+#11 /www/wwwroot/baherdesh/app/Config/Globals.php(207): Config\Globals::setGlobals()
+#12 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(316): include_once('...')
+#13 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile()
+#14 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+#15 /www/wwwroot/baherdesh/app/Config/Routes.php(10): CodeIgniter\Autoloader\Autoloader->loadClass()
+#16 /www/wwwroot/baherdesh/system/Router/RouteCollection.php(339): require('...')
+#17 /www/wwwroot/baherdesh/system/CodeIgniter.php(823): CodeIgniter\Router\RouteCollection->loadRoutes()
+#18 /www/wwwroot/baherdesh/system/CodeIgniter.php(457): CodeIgniter\CodeIgniter->tryToRouteIt()
+#19 /www/wwwroot/baherdesh/system/CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest()
+#20 /www/wwwroot/baherdesh/system/Boot.php(334): CodeIgniter\CodeIgniter->run()
+#21 /www/wwwroot/baherdesh/system/Boot.php(67): CodeIgniter\Boot::runCodeIgniter()
+#22 /www/wwwroot/baherdesh/index.php(56): CodeIgniter\Boot::bootWeb()
+#23 {main}
+CRITICAL - 2025-09-23 12:58:04 --> CodeIgniter\Database\Exceptions\DatabaseException: Unable to connect to the database.
+Main connection [MySQLi]: Access denied for user '****'@'localhost' (using password: NO)
+[Method: GET, Route: /]
+in SYSTEMPATH/Database/BaseConnection.php on line 467.
+ 1 SYSTEMPATH/Session/Handlers/DatabaseHandler.php(100): CodeIgniter\Database\BaseConnection->initialize()
+ 2 [internal function]: CodeIgniter\Session\Handlers\DatabaseHandler->open()
+ 3 SYSTEMPATH/Session/Session.php(920): session_start()
+ 4 SYSTEMPATH/Session/Session.php(242): CodeIgniter\Session\Session->startSession()
+ 5 SYSTEMPATH/Config/Services.php(710): CodeIgniter\Session\Session->start()
+ 6 SYSTEMPATH/Config/BaseService.php(312): CodeIgniter\Config\Services::session()
+ 7 SYSTEMPATH/Config/BaseService.php(251): CodeIgniter\Config\BaseService::__callStatic()
+ 8 SYSTEMPATH/Config/Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance()
+ 9 SYSTEMPATH/Config/BaseService.php(321): CodeIgniter\Config\Services::session()
+10 APPPATH/Config/Globals.php(29): CodeIgniter\Config\BaseService::__callStatic()
+11 APPPATH/Config/Globals.php(207): Config\Globals::setGlobals()
+12 SYSTEMPATH/Autoloader/Autoloader.php(316): include_once('/www/wwwroot/baherdesh/app/Config/Globals.php')
+13 SYSTEMPATH/Autoloader/Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile()
+14 SYSTEMPATH/Autoloader/Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+15 APPPATH/Config/Routes.php(10): CodeIgniter\Autoloader\Autoloader->loadClass()
+16 SYSTEMPATH/Router/RouteCollection.php(339): require('/www/wwwroot/baherdesh/app/Config/Routes.php')
+17 SYSTEMPATH/CodeIgniter.php(823): CodeIgniter\Router\RouteCollection->loadRoutes()
+18 SYSTEMPATH/CodeIgniter.php(457): CodeIgniter\CodeIgniter->tryToRouteIt()
+19 SYSTEMPATH/CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest()
+20 SYSTEMPATH/Boot.php(334): CodeIgniter\CodeIgniter->run()
+21 SYSTEMPATH/Boot.php(67): CodeIgniter\Boot::runCodeIgniter()
+22 FCPATH/index.php(56): CodeIgniter\Boot::bootWeb()
+ERROR - 2025-09-23 12:58:22 --> Error connecting to the database: mysqli_sql_exception: Access denied for user 'sql_baherdesh'@'localhost' to database 'newsmhl' in /www/wwwroot/baherdesh/system/Database/MySQLi/Connection.php:186
+Stack trace:
+#0 /www/wwwroot/baherdesh/system/Database/MySQLi/Connection.php(186): mysqli->real_connect()
+#1 /www/wwwroot/baherdesh/system/Database/BaseConnection.php(421): CodeIgniter\Database\MySQLi\Connection->connect()
+#2 /www/wwwroot/baherdesh/system/Session/Handlers/DatabaseHandler.php(100): CodeIgniter\Database\BaseConnection->initialize()
+#3 [internal function]: CodeIgniter\Session\Handlers\DatabaseHandler->open()
+#4 /www/wwwroot/baherdesh/system/Session/Session.php(920): session_start()
+#5 /www/wwwroot/baherdesh/system/Session/Session.php(242): CodeIgniter\Session\Session->startSession()
+#6 /www/wwwroot/baherdesh/system/Config/Services.php(710): CodeIgniter\Session\Session->start()
+#7 /www/wwwroot/baherdesh/system/Config/BaseService.php(312): CodeIgniter\Config\Services::session()
+#8 /www/wwwroot/baherdesh/system/Config/BaseService.php(251): CodeIgniter\Config\BaseService::__callStatic()
+#9 /www/wwwroot/baherdesh/system/Config/Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance()
+#10 /www/wwwroot/baherdesh/system/Config/BaseService.php(321): CodeIgniter\Config\Services::session()
+#11 /www/wwwroot/baherdesh/app/Config/Globals.php(29): CodeIgniter\Config\BaseService::__callStatic()
+#12 /www/wwwroot/baherdesh/app/Config/Globals.php(207): Config\Globals::setGlobals()
+#13 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(316): include_once('...')
+#14 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile()
+#15 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+#16 /www/wwwroot/baherdesh/app/Config/Routes.php(10): CodeIgniter\Autoloader\Autoloader->loadClass()
+#17 /www/wwwroot/baherdesh/system/Router/RouteCollection.php(339): require('...')
+#18 /www/wwwroot/baherdesh/system/CodeIgniter.php(823): CodeIgniter\Router\RouteCollection->loadRoutes()
+#19 /www/wwwroot/baherdesh/system/CodeIgniter.php(457): CodeIgniter\CodeIgniter->tryToRouteIt()
+#20 /www/wwwroot/baherdesh/system/CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest()
+#21 /www/wwwroot/baherdesh/system/Boot.php(334): CodeIgniter\CodeIgniter->run()
+#22 /www/wwwroot/baherdesh/system/Boot.php(67): CodeIgniter\Boot::runCodeIgniter()
+#23 /www/wwwroot/baherdesh/index.php(56): CodeIgniter\Boot::bootWeb()
+#24 {main}
+
+Next CodeIgniter\Database\Exceptions\DatabaseException: Access denied for user '****'@'localhost' to database 'newsmhl' in /www/wwwroot/baherdesh/system/Database/MySQLi/Connection.php:231
+Stack trace:
+#0 /www/wwwroot/baherdesh/system/Database/BaseConnection.php(421): CodeIgniter\Database\MySQLi\Connection->connect()
+#1 /www/wwwroot/baherdesh/system/Session/Handlers/DatabaseHandler.php(100): CodeIgniter\Database\BaseConnection->initialize()
+#2 [internal function]: CodeIgniter\Session\Handlers\DatabaseHandler->open()
+#3 /www/wwwroot/baherdesh/system/Session/Session.php(920): session_start()
+#4 /www/wwwroot/baherdesh/system/Session/Session.php(242): CodeIgniter\Session\Session->startSession()
+#5 /www/wwwroot/baherdesh/system/Config/Services.php(710): CodeIgniter\Session\Session->start()
+#6 /www/wwwroot/baherdesh/system/Config/BaseService.php(312): CodeIgniter\Config\Services::session()
+#7 /www/wwwroot/baherdesh/system/Config/BaseService.php(251): CodeIgniter\Config\BaseService::__callStatic()
+#8 /www/wwwroot/baherdesh/system/Config/Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance()
+#9 /www/wwwroot/baherdesh/system/Config/BaseService.php(321): CodeIgniter\Config\Services::session()
+#10 /www/wwwroot/baherdesh/app/Config/Globals.php(29): CodeIgniter\Config\BaseService::__callStatic()
+#11 /www/wwwroot/baherdesh/app/Config/Globals.php(207): Config\Globals::setGlobals()
+#12 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(316): include_once('...')
+#13 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile()
+#14 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+#15 /www/wwwroot/baherdesh/app/Config/Routes.php(10): CodeIgniter\Autoloader\Autoloader->loadClass()
+#16 /www/wwwroot/baherdesh/system/Router/RouteCollection.php(339): require('...')
+#17 /www/wwwroot/baherdesh/system/CodeIgniter.php(823): CodeIgniter\Router\RouteCollection->loadRoutes()
+#18 /www/wwwroot/baherdesh/system/CodeIgniter.php(457): CodeIgniter\CodeIgniter->tryToRouteIt()
+#19 /www/wwwroot/baherdesh/system/CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest()
+#20 /www/wwwroot/baherdesh/system/Boot.php(334): CodeIgniter\CodeIgniter->run()
+#21 /www/wwwroot/baherdesh/system/Boot.php(67): CodeIgniter\Boot::runCodeIgniter()
+#22 /www/wwwroot/baherdesh/index.php(56): CodeIgniter\Boot::bootWeb()
+#23 {main}
+CRITICAL - 2025-09-23 12:58:22 --> CodeIgniter\Database\Exceptions\DatabaseException: Unable to connect to the database.
+Main connection [MySQLi]: Access denied for user '****'@'localhost' to database 'newsmhl'
+[Method: GET, Route: /]
+in SYSTEMPATH/Database/BaseConnection.php on line 467.
+ 1 SYSTEMPATH/Session/Handlers/DatabaseHandler.php(100): CodeIgniter\Database\BaseConnection->initialize()
+ 2 [internal function]: CodeIgniter\Session\Handlers\DatabaseHandler->open()
+ 3 SYSTEMPATH/Session/Session.php(920): session_start()
+ 4 SYSTEMPATH/Session/Session.php(242): CodeIgniter\Session\Session->startSession()
+ 5 SYSTEMPATH/Config/Services.php(710): CodeIgniter\Session\Session->start()
+ 6 SYSTEMPATH/Config/BaseService.php(312): CodeIgniter\Config\Services::session()
+ 7 SYSTEMPATH/Config/BaseService.php(251): CodeIgniter\Config\BaseService::__callStatic()
+ 8 SYSTEMPATH/Config/Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance()
+ 9 SYSTEMPATH/Config/BaseService.php(321): CodeIgniter\Config\Services::session()
+10 APPPATH/Config/Globals.php(29): CodeIgniter\Config\BaseService::__callStatic()
+11 APPPATH/Config/Globals.php(207): Config\Globals::setGlobals()
+12 SYSTEMPATH/Autoloader/Autoloader.php(316): include_once('/www/wwwroot/baherdesh/app/Config/Globals.php')
+13 SYSTEMPATH/Autoloader/Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile()
+14 SYSTEMPATH/Autoloader/Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+15 APPPATH/Config/Routes.php(10): CodeIgniter\Autoloader\Autoloader->loadClass()
+16 SYSTEMPATH/Router/RouteCollection.php(339): require('/www/wwwroot/baherdesh/app/Config/Routes.php')
+17 SYSTEMPATH/CodeIgniter.php(823): CodeIgniter\Router\RouteCollection->loadRoutes()
+18 SYSTEMPATH/CodeIgniter.php(457): CodeIgniter\CodeIgniter->tryToRouteIt()
+19 SYSTEMPATH/CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest()
+20 SYSTEMPATH/Boot.php(334): CodeIgniter\CodeIgniter->run()
+21 SYSTEMPATH/Boot.php(67): CodeIgniter\Boot::runCodeIgniter()
+22 FCPATH/index.php(56): CodeIgniter\Boot::bootWeb()
+ERROR - 2025-09-23 12:59:12 --> Error connecting to the database: mysqli_sql_exception: Access denied for user 'sql_baherdesh'@'localhost' to database 'newsmhl' in /www/wwwroot/baherdesh/system/Database/MySQLi/Connection.php:186
+Stack trace:
+#0 /www/wwwroot/baherdesh/system/Database/MySQLi/Connection.php(186): mysqli->real_connect()
+#1 /www/wwwroot/baherdesh/system/Database/BaseConnection.php(421): CodeIgniter\Database\MySQLi\Connection->connect()
+#2 /www/wwwroot/baherdesh/system/Session/Handlers/DatabaseHandler.php(100): CodeIgniter\Database\BaseConnection->initialize()
+#3 [internal function]: CodeIgniter\Session\Handlers\DatabaseHandler->open()
+#4 /www/wwwroot/baherdesh/system/Session/Session.php(920): session_start()
+#5 /www/wwwroot/baherdesh/system/Session/Session.php(242): CodeIgniter\Session\Session->startSession()
+#6 /www/wwwroot/baherdesh/system/Config/Services.php(710): CodeIgniter\Session\Session->start()
+#7 /www/wwwroot/baherdesh/system/Config/BaseService.php(312): CodeIgniter\Config\Services::session()
+#8 /www/wwwroot/baherdesh/system/Config/BaseService.php(251): CodeIgniter\Config\BaseService::__callStatic()
+#9 /www/wwwroot/baherdesh/system/Config/Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance()
+#10 /www/wwwroot/baherdesh/system/Config/BaseService.php(321): CodeIgniter\Config\Services::session()
+#11 /www/wwwroot/baherdesh/app/Config/Globals.php(29): CodeIgniter\Config\BaseService::__callStatic()
+#12 /www/wwwroot/baherdesh/app/Config/Globals.php(207): Config\Globals::setGlobals()
+#13 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(316): include_once('...')
+#14 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile()
+#15 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+#16 /www/wwwroot/baherdesh/app/Config/Routes.php(10): CodeIgniter\Autoloader\Autoloader->loadClass()
+#17 /www/wwwroot/baherdesh/system/Router/RouteCollection.php(339): require('...')
+#18 /www/wwwroot/baherdesh/system/CodeIgniter.php(823): CodeIgniter\Router\RouteCollection->loadRoutes()
+#19 /www/wwwroot/baherdesh/system/CodeIgniter.php(457): CodeIgniter\CodeIgniter->tryToRouteIt()
+#20 /www/wwwroot/baherdesh/system/CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest()
+#21 /www/wwwroot/baherdesh/system/Boot.php(334): CodeIgniter\CodeIgniter->run()
+#22 /www/wwwroot/baherdesh/system/Boot.php(67): CodeIgniter\Boot::runCodeIgniter()
+#23 /www/wwwroot/baherdesh/index.php(56): CodeIgniter\Boot::bootWeb()
+#24 {main}
+
+Next CodeIgniter\Database\Exceptions\DatabaseException: Access denied for user '****'@'localhost' to database 'newsmhl' in /www/wwwroot/baherdesh/system/Database/MySQLi/Connection.php:231
+Stack trace:
+#0 /www/wwwroot/baherdesh/system/Database/BaseConnection.php(421): CodeIgniter\Database\MySQLi\Connection->connect()
+#1 /www/wwwroot/baherdesh/system/Session/Handlers/DatabaseHandler.php(100): CodeIgniter\Database\BaseConnection->initialize()
+#2 [internal function]: CodeIgniter\Session\Handlers\DatabaseHandler->open()
+#3 /www/wwwroot/baherdesh/system/Session/Session.php(920): session_start()
+#4 /www/wwwroot/baherdesh/system/Session/Session.php(242): CodeIgniter\Session\Session->startSession()
+#5 /www/wwwroot/baherdesh/system/Config/Services.php(710): CodeIgniter\Session\Session->start()
+#6 /www/wwwroot/baherdesh/system/Config/BaseService.php(312): CodeIgniter\Config\Services::session()
+#7 /www/wwwroot/baherdesh/system/Config/BaseService.php(251): CodeIgniter\Config\BaseService::__callStatic()
+#8 /www/wwwroot/baherdesh/system/Config/Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance()
+#9 /www/wwwroot/baherdesh/system/Config/BaseService.php(321): CodeIgniter\Config\Services::session()
+#10 /www/wwwroot/baherdesh/app/Config/Globals.php(29): CodeIgniter\Config\BaseService::__callStatic()
+#11 /www/wwwroot/baherdesh/app/Config/Globals.php(207): Config\Globals::setGlobals()
+#12 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(316): include_once('...')
+#13 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile()
+#14 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+#15 /www/wwwroot/baherdesh/app/Config/Routes.php(10): CodeIgniter\Autoloader\Autoloader->loadClass()
+#16 /www/wwwroot/baherdesh/system/Router/RouteCollection.php(339): require('...')
+#17 /www/wwwroot/baherdesh/system/CodeIgniter.php(823): CodeIgniter\Router\RouteCollection->loadRoutes()
+#18 /www/wwwroot/baherdesh/system/CodeIgniter.php(457): CodeIgniter\CodeIgniter->tryToRouteIt()
+#19 /www/wwwroot/baherdesh/system/CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest()
+#20 /www/wwwroot/baherdesh/system/Boot.php(334): CodeIgniter\CodeIgniter->run()
+#21 /www/wwwroot/baherdesh/system/Boot.php(67): CodeIgniter\Boot::runCodeIgniter()
+#22 /www/wwwroot/baherdesh/index.php(56): CodeIgniter\Boot::bootWeb()
+#23 {main}
+CRITICAL - 2025-09-23 12:59:12 --> CodeIgniter\Database\Exceptions\DatabaseException: Unable to connect to the database.
+Main connection [MySQLi]: Access denied for user '****'@'localhost' to database 'newsmhl'
+[Method: GET, Route: /]
+in SYSTEMPATH/Database/BaseConnection.php on line 467.
+ 1 SYSTEMPATH/Session/Handlers/DatabaseHandler.php(100): CodeIgniter\Database\BaseConnection->initialize()
+ 2 [internal function]: CodeIgniter\Session\Handlers\DatabaseHandler->open()
+ 3 SYSTEMPATH/Session/Session.php(920): session_start()
+ 4 SYSTEMPATH/Session/Session.php(242): CodeIgniter\Session\Session->startSession()
+ 5 SYSTEMPATH/Config/Services.php(710): CodeIgniter\Session\Session->start()
+ 6 SYSTEMPATH/Config/BaseService.php(312): CodeIgniter\Config\Services::session()
+ 7 SYSTEMPATH/Config/BaseService.php(251): CodeIgniter\Config\BaseService::__callStatic()
+ 8 SYSTEMPATH/Config/Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance()
+ 9 SYSTEMPATH/Config/BaseService.php(321): CodeIgniter\Config\Services::session()
+10 APPPATH/Config/Globals.php(29): CodeIgniter\Config\BaseService::__callStatic()
+11 APPPATH/Config/Globals.php(207): Config\Globals::setGlobals()
+12 SYSTEMPATH/Autoloader/Autoloader.php(316): include_once('/www/wwwroot/baherdesh/app/Config/Globals.php')
+13 SYSTEMPATH/Autoloader/Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile()
+14 SYSTEMPATH/Autoloader/Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+15 APPPATH/Config/Routes.php(10): CodeIgniter\Autoloader\Autoloader->loadClass()
+16 SYSTEMPATH/Router/RouteCollection.php(339): require('/www/wwwroot/baherdesh/app/Config/Routes.php')
+17 SYSTEMPATH/CodeIgniter.php(823): CodeIgniter\Router\RouteCollection->loadRoutes()
+18 SYSTEMPATH/CodeIgniter.php(457): CodeIgniter\CodeIgniter->tryToRouteIt()
+19 SYSTEMPATH/CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest()
+20 SYSTEMPATH/Boot.php(334): CodeIgniter\CodeIgniter->run()
+21 SYSTEMPATH/Boot.php(67): CodeIgniter\Boot::runCodeIgniter()
+22 FCPATH/index.php(56): CodeIgniter\Boot::bootWeb()
+ERROR - 2025-09-23 12:59:16 --> Error connecting to the database: mysqli_sql_exception: Access denied for user 'sql_baherdesh'@'localhost' to database 'newsmhl' in /www/wwwroot/baherdesh/system/Database/MySQLi/Connection.php:186
+Stack trace:
+#0 /www/wwwroot/baherdesh/system/Database/MySQLi/Connection.php(186): mysqli->real_connect()
+#1 /www/wwwroot/baherdesh/system/Database/BaseConnection.php(421): CodeIgniter\Database\MySQLi\Connection->connect()
+#2 /www/wwwroot/baherdesh/system/Session/Handlers/DatabaseHandler.php(100): CodeIgniter\Database\BaseConnection->initialize()
+#3 [internal function]: CodeIgniter\Session\Handlers\DatabaseHandler->open()
+#4 /www/wwwroot/baherdesh/system/Session/Session.php(920): session_start()
+#5 /www/wwwroot/baherdesh/system/Session/Session.php(242): CodeIgniter\Session\Session->startSession()
+#6 /www/wwwroot/baherdesh/system/Config/Services.php(710): CodeIgniter\Session\Session->start()
+#7 /www/wwwroot/baherdesh/system/Config/BaseService.php(312): CodeIgniter\Config\Services::session()
+#8 /www/wwwroot/baherdesh/system/Config/BaseService.php(251): CodeIgniter\Config\BaseService::__callStatic()
+#9 /www/wwwroot/baherdesh/system/Config/Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance()
+#10 /www/wwwroot/baherdesh/system/Config/BaseService.php(321): CodeIgniter\Config\Services::session()
+#11 /www/wwwroot/baherdesh/app/Config/Globals.php(29): CodeIgniter\Config\BaseService::__callStatic()
+#12 /www/wwwroot/baherdesh/app/Config/Globals.php(207): Config\Globals::setGlobals()
+#13 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(316): include_once('...')
+#14 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile()
+#15 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+#16 /www/wwwroot/baherdesh/app/Config/Routes.php(10): CodeIgniter\Autoloader\Autoloader->loadClass()
+#17 /www/wwwroot/baherdesh/system/Router/RouteCollection.php(339): require('...')
+#18 /www/wwwroot/baherdesh/system/CodeIgniter.php(823): CodeIgniter\Router\RouteCollection->loadRoutes()
+#19 /www/wwwroot/baherdesh/system/CodeIgniter.php(457): CodeIgniter\CodeIgniter->tryToRouteIt()
+#20 /www/wwwroot/baherdesh/system/CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest()
+#21 /www/wwwroot/baherdesh/system/Boot.php(334): CodeIgniter\CodeIgniter->run()
+#22 /www/wwwroot/baherdesh/system/Boot.php(67): CodeIgniter\Boot::runCodeIgniter()
+#23 /www/wwwroot/baherdesh/index.php(56): CodeIgniter\Boot::bootWeb()
+#24 {main}
+
+Next CodeIgniter\Database\Exceptions\DatabaseException: Access denied for user '****'@'localhost' to database 'newsmhl' in /www/wwwroot/baherdesh/system/Database/MySQLi/Connection.php:231
+Stack trace:
+#0 /www/wwwroot/baherdesh/system/Database/BaseConnection.php(421): CodeIgniter\Database\MySQLi\Connection->connect()
+#1 /www/wwwroot/baherdesh/system/Session/Handlers/DatabaseHandler.php(100): CodeIgniter\Database\BaseConnection->initialize()
+#2 [internal function]: CodeIgniter\Session\Handlers\DatabaseHandler->open()
+#3 /www/wwwroot/baherdesh/system/Session/Session.php(920): session_start()
+#4 /www/wwwroot/baherdesh/system/Session/Session.php(242): CodeIgniter\Session\Session->startSession()
+#5 /www/wwwroot/baherdesh/system/Config/Services.php(710): CodeIgniter\Session\Session->start()
+#6 /www/wwwroot/baherdesh/system/Config/BaseService.php(312): CodeIgniter\Config\Services::session()
+#7 /www/wwwroot/baherdesh/system/Config/BaseService.php(251): CodeIgniter\Config\BaseService::__callStatic()
+#8 /www/wwwroot/baherdesh/system/Config/Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance()
+#9 /www/wwwroot/baherdesh/system/Config/BaseService.php(321): CodeIgniter\Config\Services::session()
+#10 /www/wwwroot/baherdesh/app/Config/Globals.php(29): CodeIgniter\Config\BaseService::__callStatic()
+#11 /www/wwwroot/baherdesh/app/Config/Globals.php(207): Config\Globals::setGlobals()
+#12 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(316): include_once('...')
+#13 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile()
+#14 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+#15 /www/wwwroot/baherdesh/app/Config/Routes.php(10): CodeIgniter\Autoloader\Autoloader->loadClass()
+#16 /www/wwwroot/baherdesh/system/Router/RouteCollection.php(339): require('...')
+#17 /www/wwwroot/baherdesh/system/CodeIgniter.php(823): CodeIgniter\Router\RouteCollection->loadRoutes()
+#18 /www/wwwroot/baherdesh/system/CodeIgniter.php(457): CodeIgniter\CodeIgniter->tryToRouteIt()
+#19 /www/wwwroot/baherdesh/system/CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest()
+#20 /www/wwwroot/baherdesh/system/Boot.php(334): CodeIgniter\CodeIgniter->run()
+#21 /www/wwwroot/baherdesh/system/Boot.php(67): CodeIgniter\Boot::runCodeIgniter()
+#22 /www/wwwroot/baherdesh/index.php(56): CodeIgniter\Boot::bootWeb()
+#23 {main}
+CRITICAL - 2025-09-23 12:59:16 --> CodeIgniter\Database\Exceptions\DatabaseException: Unable to connect to the database.
+Main connection [MySQLi]: Access denied for user '****'@'localhost' to database 'newsmhl'
+[Method: GET, Route: /]
+in SYSTEMPATH/Database/BaseConnection.php on line 467.
+ 1 SYSTEMPATH/Session/Handlers/DatabaseHandler.php(100): CodeIgniter\Database\BaseConnection->initialize()
+ 2 [internal function]: CodeIgniter\Session\Handlers\DatabaseHandler->open()
+ 3 SYSTEMPATH/Session/Session.php(920): session_start()
+ 4 SYSTEMPATH/Session/Session.php(242): CodeIgniter\Session\Session->startSession()
+ 5 SYSTEMPATH/Config/Services.php(710): CodeIgniter\Session\Session->start()
+ 6 SYSTEMPATH/Config/BaseService.php(312): CodeIgniter\Config\Services::session()
+ 7 SYSTEMPATH/Config/BaseService.php(251): CodeIgniter\Config\BaseService::__callStatic()
+ 8 SYSTEMPATH/Config/Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance()
+ 9 SYSTEMPATH/Config/BaseService.php(321): CodeIgniter\Config\Services::session()
+10 APPPATH/Config/Globals.php(29): CodeIgniter\Config\BaseService::__callStatic()
+11 APPPATH/Config/Globals.php(207): Config\Globals::setGlobals()
+12 SYSTEMPATH/Autoloader/Autoloader.php(316): include_once('/www/wwwroot/baherdesh/app/Config/Globals.php')
+13 SYSTEMPATH/Autoloader/Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile()
+14 SYSTEMPATH/Autoloader/Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+15 APPPATH/Config/Routes.php(10): CodeIgniter\Autoloader\Autoloader->loadClass()
+16 SYSTEMPATH/Router/RouteCollection.php(339): require('/www/wwwroot/baherdesh/app/Config/Routes.php')
+17 SYSTEMPATH/CodeIgniter.php(823): CodeIgniter\Router\RouteCollection->loadRoutes()
+18 SYSTEMPATH/CodeIgniter.php(457): CodeIgniter\CodeIgniter->tryToRouteIt()
+19 SYSTEMPATH/CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest()
+20 SYSTEMPATH/Boot.php(334): CodeIgniter\CodeIgniter->run()
+21 SYSTEMPATH/Boot.php(67): CodeIgniter\Boot::runCodeIgniter()
+22 FCPATH/index.php(56): CodeIgniter\Boot::bootWeb()
+ERROR - 2025-09-23 12:59:39 --> Error connecting to the database: mysqli_sql_exception: Access denied for user 'sql_baherdesh'@'localhost' to database 'newsmhl' in /www/wwwroot/baherdesh/system/Database/MySQLi/Connection.php:186
+Stack trace:
+#0 /www/wwwroot/baherdesh/system/Database/MySQLi/Connection.php(186): mysqli->real_connect()
+#1 /www/wwwroot/baherdesh/system/Database/BaseConnection.php(421): CodeIgniter\Database\MySQLi\Connection->connect()
+#2 /www/wwwroot/baherdesh/system/Session/Handlers/DatabaseHandler.php(100): CodeIgniter\Database\BaseConnection->initialize()
+#3 [internal function]: CodeIgniter\Session\Handlers\DatabaseHandler->open()
+#4 /www/wwwroot/baherdesh/system/Session/Session.php(920): session_start()
+#5 /www/wwwroot/baherdesh/system/Session/Session.php(242): CodeIgniter\Session\Session->startSession()
+#6 /www/wwwroot/baherdesh/system/Config/Services.php(710): CodeIgniter\Session\Session->start()
+#7 /www/wwwroot/baherdesh/system/Config/BaseService.php(312): CodeIgniter\Config\Services::session()
+#8 /www/wwwroot/baherdesh/system/Config/BaseService.php(251): CodeIgniter\Config\BaseService::__callStatic()
+#9 /www/wwwroot/baherdesh/system/Config/Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance()
+#10 /www/wwwroot/baherdesh/system/Config/BaseService.php(321): CodeIgniter\Config\Services::session()
+#11 /www/wwwroot/baherdesh/app/Config/Globals.php(29): CodeIgniter\Config\BaseService::__callStatic()
+#12 /www/wwwroot/baherdesh/app/Config/Globals.php(207): Config\Globals::setGlobals()
+#13 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(316): include_once('...')
+#14 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile()
+#15 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+#16 /www/wwwroot/baherdesh/app/Config/Routes.php(10): CodeIgniter\Autoloader\Autoloader->loadClass()
+#17 /www/wwwroot/baherdesh/system/Router/RouteCollection.php(339): require('...')
+#18 /www/wwwroot/baherdesh/system/CodeIgniter.php(823): CodeIgniter\Router\RouteCollection->loadRoutes()
+#19 /www/wwwroot/baherdesh/system/CodeIgniter.php(457): CodeIgniter\CodeIgniter->tryToRouteIt()
+#20 /www/wwwroot/baherdesh/system/CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest()
+#21 /www/wwwroot/baherdesh/system/Boot.php(334): CodeIgniter\CodeIgniter->run()
+#22 /www/wwwroot/baherdesh/system/Boot.php(67): CodeIgniter\Boot::runCodeIgniter()
+#23 /www/wwwroot/baherdesh/index.php(56): CodeIgniter\Boot::bootWeb()
+#24 {main}
+
+Next CodeIgniter\Database\Exceptions\DatabaseException: Access denied for user '****'@'localhost' to database 'newsmhl' in /www/wwwroot/baherdesh/system/Database/MySQLi/Connection.php:231
+Stack trace:
+#0 /www/wwwroot/baherdesh/system/Database/BaseConnection.php(421): CodeIgniter\Database\MySQLi\Connection->connect()
+#1 /www/wwwroot/baherdesh/system/Session/Handlers/DatabaseHandler.php(100): CodeIgniter\Database\BaseConnection->initialize()
+#2 [internal function]: CodeIgniter\Session\Handlers\DatabaseHandler->open()
+#3 /www/wwwroot/baherdesh/system/Session/Session.php(920): session_start()
+#4 /www/wwwroot/baherdesh/system/Session/Session.php(242): CodeIgniter\Session\Session->startSession()
+#5 /www/wwwroot/baherdesh/system/Config/Services.php(710): CodeIgniter\Session\Session->start()
+#6 /www/wwwroot/baherdesh/system/Config/BaseService.php(312): CodeIgniter\Config\Services::session()
+#7 /www/wwwroot/baherdesh/system/Config/BaseService.php(251): CodeIgniter\Config\BaseService::__callStatic()
+#8 /www/wwwroot/baherdesh/system/Config/Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance()
+#9 /www/wwwroot/baherdesh/system/Config/BaseService.php(321): CodeIgniter\Config\Services::session()
+#10 /www/wwwroot/baherdesh/app/Config/Globals.php(29): CodeIgniter\Config\BaseService::__callStatic()
+#11 /www/wwwroot/baherdesh/app/Config/Globals.php(207): Config\Globals::setGlobals()
+#12 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(316): include_once('...')
+#13 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile()
+#14 /www/wwwroot/baherdesh/system/Autoloader/Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+#15 /www/wwwroot/baherdesh/app/Config/Routes.php(10): CodeIgniter\Autoloader\Autoloader->loadClass()
+#16 /www/wwwroot/baherdesh/system/Router/RouteCollection.php(339): require('...')
+#17 /www/wwwroot/baherdesh/system/CodeIgniter.php(823): CodeIgniter\Router\RouteCollection->loadRoutes()
+#18 /www/wwwroot/baherdesh/system/CodeIgniter.php(457): CodeIgniter\CodeIgniter->tryToRouteIt()
+#19 /www/wwwroot/baherdesh/system/CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest()
+#20 /www/wwwroot/baherdesh/system/Boot.php(334): CodeIgniter\CodeIgniter->run()
+#21 /www/wwwroot/baherdesh/system/Boot.php(67): CodeIgniter\Boot::runCodeIgniter()
+#22 /www/wwwroot/baherdesh/index.php(56): CodeIgniter\Boot::bootWeb()
+#23 {main}
+CRITICAL - 2025-09-23 12:59:39 --> CodeIgniter\Database\Exceptions\DatabaseException: Unable to connect to the database.
+Main connection [MySQLi]: Access denied for user '****'@'localhost' to database 'newsmhl'
+[Method: GET, Route: /]
+in SYSTEMPATH/Database/BaseConnection.php on line 467.
+ 1 SYSTEMPATH/Session/Handlers/DatabaseHandler.php(100): CodeIgniter\Database\BaseConnection->initialize()
+ 2 [internal function]: CodeIgniter\Session\Handlers\DatabaseHandler->open()
+ 3 SYSTEMPATH/Session/Session.php(920): session_start()
+ 4 SYSTEMPATH/Session/Session.php(242): CodeIgniter\Session\Session->startSession()
+ 5 SYSTEMPATH/Config/Services.php(710): CodeIgniter\Session\Session->start()
+ 6 SYSTEMPATH/Config/BaseService.php(312): CodeIgniter\Config\Services::session()
+ 7 SYSTEMPATH/Config/BaseService.php(251): CodeIgniter\Config\BaseService::__callStatic()
+ 8 SYSTEMPATH/Config/Services.php(668): CodeIgniter\Config\BaseService::getSharedInstance()
+ 9 SYSTEMPATH/Config/BaseService.php(321): CodeIgniter\Config\Services::session()
+10 APPPATH/Config/Globals.php(29): CodeIgniter\Config\BaseService::__callStatic()
+11 APPPATH/Config/Globals.php(207): Config\Globals::setGlobals()
+12 SYSTEMPATH/Autoloader/Autoloader.php(316): include_once('/www/wwwroot/baherdesh/app/Config/Globals.php')
+13 SYSTEMPATH/Autoloader/Autoloader.php(295): CodeIgniter\Autoloader\Autoloader->includeFile()
+14 SYSTEMPATH/Autoloader/Autoloader.php(271): CodeIgniter\Autoloader\Autoloader->loadInNamespace()
+15 APPPATH/Config/Routes.php(10): CodeIgniter\Autoloader\Autoloader->loadClass()
+16 SYSTEMPATH/Router/RouteCollection.php(339): require('/www/wwwroot/baherdesh/app/Config/Routes.php')
+17 SYSTEMPATH/CodeIgniter.php(823): CodeIgniter\Router\RouteCollection->loadRoutes()
+18 SYSTEMPATH/CodeIgniter.php(457): CodeIgniter\CodeIgniter->tryToRouteIt()
+19 SYSTEMPATH/CodeIgniter.php(355): CodeIgniter\CodeIgniter->handleRequest()
+20 SYSTEMPATH/Boot.php(334): CodeIgniter\CodeIgniter->run()
+21 SYSTEMPATH/Boot.php(67): CodeIgniter\Boot::runCodeIgniter()
+22 FCPATH/index.php(56): CodeIgniter\Boot::bootWeb()
+DEBUG - 2025-09-23 12:59:42 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\DatabaseHandler' driver.
+DEBUG - 2025-09-23 12:59:49 --> Session: Class initialized using 'CodeIgniter\Session\Handlers\DatabaseHandler' driver.
